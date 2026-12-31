@@ -63,10 +63,11 @@ type apiResponse struct {
 
 // requestCategories returns intermediate API response for the /categories path.
 func (service wCategorizationServiceOp) requestCategories(ctx context.Context, opts ...Option) (*Response, error) {
-	categoriesURL := service.baseURL
+	// A copy: the other calls need the address as it is.
+	categoriesURL := *service.baseURL
 	categoriesURL.Path += "/categories"
 
-	req, err := service.client.NewRequest(http.MethodGet, categoriesURL, nil)
+	req, err := service.client.NewRequest(http.MethodGet, &categoriesURL, nil)
 	if err != nil {
 		return nil, err
 	}
