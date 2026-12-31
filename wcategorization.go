@@ -178,6 +178,10 @@ func (service wCategorizationServiceOp) Get(
 		}
 	}
 
+	if respErr := checkResponse(resp.Response); respErr != nil {
+		return nil, resp, respErr
+	}
+
 	return &wCategorizationResp.WCategorizationResponse, resp, nil
 }
 
@@ -214,6 +218,10 @@ func (service wCategorizationServiceOp) GetAllCategories(ctx context.Context, op
 	respCategories, err := parseCategories(resp.Body)
 	if err != nil {
 		return nil, resp, err
+	}
+
+	if respErr := checkResponse(resp.Response); respErr != nil {
+		return nil, resp, respErr
 	}
 
 	return respCategories, resp, nil

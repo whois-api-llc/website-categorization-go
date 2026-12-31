@@ -72,7 +72,7 @@ if err != nil {
 }
 
 for _, obj := range wCategorizationResp.Categories {
-	log.Printf("ID: %d, Name: %s, Confidence: %f ", obj.ID, obj.Name, obj.Tier1.Confidence)
+	log.Printf("ID: %d, Name: %s, Confidence: %f ", obj.ID, obj.Name, obj.Confidence)
 }
 
 // Make request to get raw data in XML.
