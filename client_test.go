@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"reflect"
 	"strconv"
 	"testing"
 )
@@ -614,5 +615,37 @@ func TestGetAllCategoriesRaw(t *testing.T) {
 				t.Errorf("WCategorization.GetAllCategoriesRaw() got = %v, expected something else", string(resp.Body))
 			}
 		})
+	}
+}
+
+// Asking for all categories must not change the address of the calls after it.
+func TestGetAllCategoriesKeepsTheAddress(t *testing.T) {
+	var paths []string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		paths = append(paths, r.URL.Path)
+		_, _ = w.Write([]byte(`{}`))
+	}))
+	defer server.Close()
+	serverURL, err := url.Parse(server.URL + "/api/v3")
+	if err != nil {
+		t.Fatal(err)
+	}
+	client := NewClient(apiKey, ClientParams{WCategorizationBaseURL: serverURL})
+
+	for i := 0; i < 2; i++ {
+		if _, err := client.GetAllCategoriesRaw(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := client.GetRaw(context.Background(), "example.com"); err != nil {
+		t.Fatal(err)
+	}
+
+	want := []string{"/api/v3/categories", "/api/v3/categories", "/api/v3"}
+	if !reflect.DeepEqual(paths, want) {
+		t.Errorf("paths = %q, want %q", paths, want)
+	}
+	if serverURL.Path != "/api/v3" {
+		t.Errorf("the caller's own URL was changed to %s", serverURL)
 	}
 }
