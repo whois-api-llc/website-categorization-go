@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	libraryVersion = "1.2.1"
+	libraryVersion = "1.2.2"
 	userAgent      = "website-categorization-go/" + libraryVersion
 	mediaType      = "application/json"
 )
